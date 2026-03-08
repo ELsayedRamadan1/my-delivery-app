@@ -1,0 +1,29 @@
+// Replaced imperative apply-from approach with declarative pluginManagement/plugins blocks
+// This mirrors the settings.gradle.kts behavior but in Groovy so Gradle will pick it up.
+import java.util.Properties
+
+// Moved pluginManagement to the top per Gradle requirements: it must appear before any other statements.
+pluginManagement {
+    // load local.properties here so we can include the Flutter Gradle build
+    def properties = new Properties()
+    file("local.properties").withInputStream { properties.load(it) }
+    def flutterSdkPath = properties.getProperty('flutter.sdk')
+    assert flutterSdkPath != null, "flutter.sdk not set in local.properties"
+
+    includeBuild("${flutterSdkPath}/packages/flutter_tools/gradle")
+
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    id 'dev.flutter.flutter-plugin-loader' version '1.0.0'
+    id 'com.android.application' version '8.9.1' apply false
+    id 'org.jetbrains.kotlin.android' version '2.1.0' apply false
+}
+
+// Keep include at the bottom after the plugins block
+include ':app'
